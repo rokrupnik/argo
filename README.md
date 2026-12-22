@@ -18,6 +18,12 @@ z Ljubljanske borze prek GitHub Actions.
 - **Varnostna kopija** — izvoz/uvoz vseh podatkov v JSON
 - **Ročni vnos cen** za instrumente, ki jih feed ne pokriva
 
+## Instrumenti
+
+ETF ICSLO in vse delnice prve kotacije Ljubljanske borze: Cinkarna Celje (CICG), Krka (KRKG),
+Luka Koper (LKPG), NLB (NLBR), Petrol (PETG), Sava Re (POSR), Telekom Slovenije (TLSG) in
+Zavarovalnica Triglav (ZVTG).
+
 ## Arhitektura cen
 
 Brskalnik ne more klicati API-ja LJSE neposredno (ni CORS glav), zato:

@@ -19,6 +19,8 @@ jobs:
           node-version: 22
       - run: node scripts/fetch-prices.mjs
       - name: Commit sprememb
+        # napaka pri enem instrumentu ne sme zadržati cen ostalih
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "argo-bot"
           git config user.email "actions@github.com"

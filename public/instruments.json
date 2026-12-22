@@ -4,5 +4,53 @@
     "name": "InterCapital SBITOP TR UCITS ETF",
     "mic": "XLJU",
     "isin": "HRICAMFSBIB2"
+  },
+  {
+    "ticker": "CICG",
+    "name": "Cinkarna Celje",
+    "mic": "XLJU",
+    "isin": "SI0031103805"
+  },
+  {
+    "ticker": "KRKG",
+    "name": "Krka",
+    "mic": "XLJU",
+    "isin": "SI0031102120"
+  },
+  {
+    "ticker": "LKPG",
+    "name": "Luka Koper",
+    "mic": "XLJU",
+    "isin": "SI0031101346"
+  },
+  {
+    "ticker": "NLBR",
+    "name": "NLB",
+    "mic": "XLJU",
+    "isin": "SI0021117344"
+  },
+  {
+    "ticker": "PETG",
+    "name": "Petrol",
+    "mic": "XLJU",
+    "isin": "SI0031102153"
+  },
+  {
+    "ticker": "POSR",
+    "name": "Sava Re",
+    "mic": "XLJU",
+    "isin": "SI0021110513"
+  },
+  {
+    "ticker": "TLSG",
+    "name": "Telekom Slovenije",
+    "mic": "XLJU",
+    "isin": "SI0031104290"
+  },
+  {
+    "ticker": "ZVTG",
+    "name": "Zavarovalnica Triglav",
+    "mic": "XLJU",
+    "isin": "SI0021111651"
   }
 ]

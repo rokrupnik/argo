@@ -17,10 +17,8 @@ export async function refreshPrices(): Promise<void> {
     const res = await fetch(`${import.meta.env.BASE_URL}instruments.json`, { cache: 'no-cache' })
     if (res.ok) {
       const instruments: Instrument[] = await res.json()
-      for (const inst of instruments) {
-        const existing = await db.instruments.get(inst.ticker)
-        if (!existing) await db.instruments.add(inst)
-      }
+      // put: ročno dodan ticker, ki ga feed zdaj pokriva, dobi pravo ime
+      await db.instruments.bulkPut(instruments)
     }
   } catch {
     // offline — delamo z obstoječimi podatki

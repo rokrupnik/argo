@@ -83,7 +83,8 @@ function TradeForm({
   const [fee, setFee] = useState(existing ? String(existing.fee) : '0')
 
   if (!instruments) return null
-  const effectiveTicker = ticker === '__new__' ? newTicker.trim().toUpperCase() : ticker || instruments[0]?.ticker || ''
+  const selected = ticker || (instruments.find((i) => i.ticker === 'ICSLO') ?? instruments[0])?.ticker || ''
+  const effectiveTicker = selected === '__new__' ? newTicker.trim().toUpperCase() : selected
 
   const qty = parseFloat(quantity.replace(',', '.'))
   const prc = parseFloat(price.replace(',', '.'))
@@ -131,7 +132,7 @@ function TradeForm({
       </div>
       <label className="field">
         <span>Instrument</span>
-        <select value={ticker || instruments[0]?.ticker || ''} onChange={(e) => setTicker(e.target.value)}>
+        <select value={selected} onChange={(e) => setTicker(e.target.value)}>
           {instruments.map((i) => (
             <option key={i.ticker} value={i.ticker}>
               {i.ticker} — {i.name}
