@@ -7,6 +7,22 @@ const UA = { 'User-Agent': 'Mozilla/5.0 (argo family portfolio tracker)' }
 // borza zavrne (HTTP 400) datume pred 2018-01-01
 const HISTORY_FROM = '2018-01-01'
 const ATTEMPTS = 3
+// nekateri GitHub strežniki borze občasno ne dosežejo; naslednji zagon povleče celo
+// zgodovino, zato je napaka (in mail) šele, ko cene niso osvežene več kot toliko dni
+const MAX_STALE_DAYS = 5
+
+class UnreachableError extends Error {}
+
+/** dni od zadnje uspešne osvežitve; Infinity, če datoteke s cenami še ni */
+function staleDays(ticker) {
+  try {
+    const { updated } = JSON.parse(readFileSync(`public/prices/${ticker}.json`, 'utf8'))
+    const days = (Date.now() - Date.parse(updated)) / 86_400_000
+    return Number.isNaN(days) ? Infinity : days
+  } catch {
+    return Infinity
+  }
+}
 
 /** fetch s časovno omejitvijo in ponovitvami ob prehodnih napakah (mreža, 5xx, 429) */
 async function fetchRetry(url) {
@@ -15,7 +31,7 @@ async function fetchRetry(url) {
       const res = await fetch(url, { headers: UA, signal: AbortSignal.timeout(30_000) })
       if ((res.status < 500 && res.status !== 429) || attempt === ATTEMPTS) return res
     } catch (err) {
-      if (attempt === ATTEMPTS) throw err
+      if (attempt === ATTEMPTS) throw new UnreachableError(`${err.message} (${err.cause?.code ?? err.name})`)
     }
     await new Promise((resolve) => setTimeout(resolve, attempt * 10_000))
   }
@@ -62,20 +78,28 @@ const restBase = await getRestBase(instruments.find((i) => i.isin)?.isin ?? '')
 console.log('REST base:', restBase)
 
 let failures = 0
+let unreachable = null
 for (const inst of instruments) {
   if (!inst.mic || !inst.isin) {
     console.log(`${inst.ticker}: preskočen (ni mic/isin — cene se vnašajo ročno)`)
     continue
   }
   try {
+    if (unreachable) throw unreachable // ne čakamo znova pri vsakem instrumentu
     const prices = await fetchHistory(restBase, inst)
     if (prices.length === 0) throw new Error('prazna zgodovina cen')
     const out = { ticker: inst.ticker, updated: new Date().toISOString(), prices }
     writeFileSync(`public/prices/${inst.ticker}.json`, JSON.stringify(out))
     console.log(`${inst.ticker}: ${prices.length} cen, zadnja ${prices.at(-1)?.date} = ${prices.at(-1)?.close}`)
   } catch (err) {
-    failures++
-    console.error(`${inst.ticker}: NAPAKA — ${err.message}`)
+    if (err instanceof UnreachableError) unreachable = err
+    const days = staleDays(inst.ticker)
+    if (days > MAX_STALE_DAYS) {
+      failures++
+      console.error(`${inst.ticker}: NAPAKA — ${err.message}`)
+    } else {
+      console.warn(`${inst.ticker}: ni osvežen, ostanejo cene izpred ${days.toFixed(1)} dni — ${err.message}`)
+    }
   }
 }
 if (failures > 0) process.exit(1)
