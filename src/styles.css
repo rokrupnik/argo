@@ -532,16 +532,39 @@ h2 {
   align-items: flex-end;
   justify-content: center;
   z-index: 50;
+  box-sizing: border-box;
+  /* vidni del zaslona brez tipkovnice; nastavlja Modal.tsx */
+  padding: var(--vv-top, 0px) 0 var(--vv-bottom, 0px);
 }
 
 .modal {
   background: var(--bg);
   border-radius: 24px 24px 0 0;
-  padding: 20px 20px calc(env(safe-area-inset-bottom) + 24px);
+  padding: 20px 20px 0;
   width: 100%;
   max-width: 560px;
-  max-height: 88dvh;
+  max-height: 88%;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 40px 0 100px;
+}
+
+.keyboard-open .modal {
+  max-height: 100%;
+}
+
+/* gumbi so vedno vidni na dnu okna, vsebina drsi pod njimi */
+.modal .form-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 0 -20px;
+  padding: 10px 20px calc(env(safe-area-inset-bottom) + 24px);
+  background: var(--bg);
+}
+
+.keyboard-open .modal .form-actions {
+  padding-bottom: 12px;
 }
 
 .modal-head {
