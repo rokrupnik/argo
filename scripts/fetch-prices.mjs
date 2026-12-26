@@ -66,10 +66,42 @@ async function fetchHistory(restBase, inst) {
   const prices = data.history
     // posli s svežnji (BLOCK) so dogovorjeni zunaj knjige in niso zaključna cena dneva
     .filter((r) => r.trading_model_id !== 'BLOCK')
-    .map((r) => ({ date: r.date, close: parseFloat(r.last_price) }))
+    .map((r) => ({ date: r.date, close: parseFloat(r.last_price), turnover: parseFloat(r.turnover) || 0 }))
     .filter((p) => p.date && isFinite(p.close) && p.close > 0)
     .sort((a, b) => (a.date < b.date ? -1 : 1))
   return prices
+}
+
+/** število delnic in zadnja dividenda s strani papirja (JSON v HTML-ju) */
+async function fetchProfile(inst) {
+  const res = await fetchRetry(`https://ljse.si/en/papir-311/310?isin=${inst.isin}`)
+  if (!res.ok) throw new Error(`stran papirja: HTTP ${res.status}`)
+  const html = (await res.text()).replaceAll('&quot;', '"')
+  const field = (name) => html.match(new RegExp(`"${name}":"([^"]+)"`))?.[1]
+  const shares = Number(field('listed_quantity'))
+  if (!html.includes(`"symbol":"${inst.ticker}"`) || !(shares > 0)) {
+    throw new Error('stran papirja: nepričakovana vsebina')
+  }
+  const amount = Number(field('dividend_value'))
+  const ex = field('dividend_ex_date')?.slice(0, 10)
+  return { shares, dividend: amount > 0 && ex ? { ex, amount } : null }
+}
+
+/** borza kaže samo zadnjo dividendo, zato zgodovino zbiramo sami */
+function mergeDividend(known, latest) {
+  if (!latest) return known
+  const days = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 86_400_000
+  // isti datum ali popravek datuma iste dividende
+  return [...known.filter((d) => days(d.ex, latest.ex) > 30), latest].sort((a, b) => (a.ex < b.ex ? -1 : 1))
+}
+
+const STATS_FILE = 'public/prices/stats.json'
+function readStats() {
+  try {
+    return JSON.parse(readFileSync(STATS_FILE, 'utf8'))
+  } catch {
+    return {}
+  }
 }
 
 const instruments = JSON.parse(readFileSync('public/instruments.json', 'utf8'))
@@ -77,6 +109,8 @@ mkdirSync('public/prices', { recursive: true })
 const restBase = await getRestBase(instruments.find((i) => i.isin)?.isin ?? '')
 console.log('REST base:', restBase)
 
+const stats = readStats()
+const turnovers = new Map()
 let failures = 0
 let unreachable = null
 for (const inst of instruments) {
@@ -86,7 +120,9 @@ for (const inst of instruments) {
   }
   try {
     if (unreachable) throw unreachable // ne čakamo znova pri vsakem instrumentu
-    const prices = await fetchHistory(restBase, inst)
+    const history = await fetchHistory(restBase, inst)
+    const prices = history.map(({ date, close }) => ({ date, close }))
+    turnovers.set(inst.ticker, history)
     if (prices.length === 0) throw new Error('prazna zgodovina cen')
     const out = { ticker: inst.ticker, updated: new Date().toISOString(), prices }
     writeFileSync(`public/prices/${inst.ticker}.json`, JSON.stringify(out))
@@ -102,4 +138,29 @@ for (const inst of instruments) {
     }
   }
 }
+
+// podatki za primerjavo delnic: število delnic, dividende, povprečni dnevni promet (3 meseci)
+const since = new Date(Date.now() - 91 * 86_400_000).toISOString().slice(0, 10)
+const recent = (ticker) => (turnovers.get(ticker) ?? []).filter((r) => r.date >= since)
+const tradingDays = new Set([...turnovers.keys()].flatMap((t) => recent(t).map((r) => r.date))).size
+for (const inst of instruments) {
+  if (!turnovers.has(inst.ticker)) continue // izpad je že zabeležen zgoraj
+  const old = stats[inst.ticker]
+  try {
+    const { shares, dividend } = await fetchProfile(inst)
+    const sum = recent(inst.ticker).reduce((s, r) => s + r.turnover, 0)
+    stats[inst.ticker] = {
+      updated: new Date().toISOString(),
+      shares,
+      turnover: tradingDays > 0 ? Math.round(sum / tradingDays) : 0,
+      dividends: mergeDividend(old?.dividends ?? [], dividend),
+    }
+  } catch (err) {
+    const days = old ? (Date.now() - Date.parse(old.updated)) / 86_400_000 : Infinity
+    if (days > MAX_STALE_DAYS) failures++
+    console.warn(`${inst.ticker}: podatki o delnici niso osveženi (${days.toFixed(1)} dni) — ${err.message}`)
+  }
+}
+writeFileSync(STATS_FILE, JSON.stringify(stats, null, 1))
+
 if (failures > 0) process.exit(1)

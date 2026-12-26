@@ -42,6 +42,10 @@ export interface Instrument {
   name: string
   mic?: string
   isin?: string
+  /** čisti dobiček skupine na delnico (EUR) za poslovno leto */
+  eps?: { year: number; value: number }
+  /** delitve: od dne `date` je ena stara delnica `ratio` novih */
+  splits?: { date: string; ratio: number }[]
 }
 
 export interface PricePoint {

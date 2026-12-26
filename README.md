@@ -15,6 +15,8 @@ z Ljubljanske borze prek GitHub Actions.
   - **Primerjava** — portfelj proti scenariju »brez trgovanja« (samo neto vplačila)
 - **Primerjava vseh** — večlinijski graf vrednosti vseh štirih računov skozi čas
   (gumb na začetnem zaslonu); računi so odprti 8. 5. 2026 (privzeto ob prvem zagonu)
+- **Primerjava delnic** — rast vseh instrumentov v izbranem obdobju ter dejavniki za nakup:
+  letna rast, največji padec, nihajnost, odmik od vrha, dividendni donos, P/E, velikost in promet
 - **Varnostna kopija** — izvoz/uvoz vseh podatkov v JSON
 - **Ročni vnos cen** za instrumente, ki jih feed ne pokriva
 
@@ -35,6 +37,13 @@ Brskalnik ne more klicati API-ja LJSE neposredno (ni CORS glav), zato:
    še enkrat sveže povlečejo — in jo objavi na GitHub Pages.
 4. Aplikacija bere `prices/{ticker}.json` z lastnega izvora in jih hrani v IndexedDB,
    zato deluje tudi offline.
+
+Skripta zapiše tudi `prices/stats.json` (število delnic, dividende, promet) za primerjavo delnic.
+Borza objavlja samo zadnjo dividendo, zato se zgodovina nabira v tej datoteki — ne briši je.
+
+**Enkrat letno ročno:** `eps` v `public/instruments.json` (čisti dobiček skupine na delnico) po
+objavi letnih poročil, običajno aprila. Viri za 2025: letna poročila oz. objave podjetij; za LKPG,
+TLSG, ZVTG in CICG je izračunan kot dobiček / delnice v obtoku. Ob delitvi delnic dodaj `splits`.
 
 Nov instrument dodaš tako, da ga vpišeš v `public/instruments.json` (ticker, name, mic,
 isin — glej ICSLO za primer). Instrument brez `mic`/`isin` se preskoči pri feedu in

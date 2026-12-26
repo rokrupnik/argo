@@ -9,48 +9,92 @@
     "ticker": "CICG",
     "name": "Cinkarna Celje",
     "mic": "XLJU",
-    "isin": "SI0031103805"
+    "isin": "SI0031103805",
+    "eps": {
+      "year": 2025,
+      "value": 2.51
+    },
+    "splits": [
+      {
+        "date": "2022-08-16",
+        "ratio": 10
+      }
+    ]
   },
   {
     "ticker": "KRKG",
     "name": "Krka",
     "mic": "XLJU",
-    "isin": "SI0031102120"
+    "isin": "SI0031102120",
+    "eps": {
+      "year": 2025,
+      "value": 13.21
+    }
   },
   {
     "ticker": "LKPG",
     "name": "Luka Koper",
     "mic": "XLJU",
-    "isin": "SI0031101346"
+    "isin": "SI0031101346",
+    "eps": {
+      "year": 2025,
+      "value": 5.82
+    }
   },
   {
     "ticker": "NLBR",
     "name": "NLB",
     "mic": "XLJU",
-    "isin": "SI0021117344"
+    "isin": "SI0021117344",
+    "eps": {
+      "year": 2025,
+      "value": 25.2
+    }
   },
   {
     "ticker": "PETG",
     "name": "Petrol",
     "mic": "XLJU",
-    "isin": "SI0031102153"
+    "isin": "SI0031102153",
+    "eps": {
+      "year": 2025,
+      "value": 4.23
+    },
+    "splits": [
+      {
+        "date": "2022-11-02",
+        "ratio": 20
+      }
+    ]
   },
   {
     "ticker": "POSR",
     "name": "Sava Re",
     "mic": "XLJU",
-    "isin": "SI0021110513"
+    "isin": "SI0021110513",
+    "eps": {
+      "year": 2025,
+      "value": 7.35
+    }
   },
   {
     "ticker": "TLSG",
     "name": "Telekom Slovenije",
     "mic": "XLJU",
-    "isin": "SI0031104290"
+    "isin": "SI0031104290",
+    "eps": {
+      "year": 2025,
+      "value": 9.32
+    }
   },
   {
     "ticker": "ZVTG",
     "name": "Zavarovalnica Triglav",
     "mic": "XLJU",
-    "isin": "SI0021111651"
+    "isin": "SI0021111651",
+    "eps": {
+      "year": 2025,
+      "value": 6.01
+    }
   }
 ]

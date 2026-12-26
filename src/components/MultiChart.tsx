@@ -4,6 +4,8 @@ import { fmtDate } from '../format'
 export interface MultiSeries {
   key: string
   color: string
+  /** črtkana črta, npr. za primerjalni indeks */
+  dashed?: boolean
   values: number[]
 }
 
@@ -114,6 +116,7 @@ export default function MultiChart({ dates, series, onScrub }: MultiChartProps) 
               fill="none"
               stroke={s.color}
               strokeWidth="3"
+              strokeDasharray={s.dashed ? '7 6' : undefined}
               vectorEffect="non-scaling-stroke"
               strokeLinejoin="round"
               strokeLinecap="round"

@@ -55,6 +55,9 @@ export default function ProfilePicker() {
             📊 Primerjava vseh
           </button>
         )}
+        <button className="picker-compare" onClick={() => navigate('/delnice')}>
+          🔍 Primerjava delnic
+        </button>
         {!familyComplete && (
           <button className="picker-compare picker-add" onClick={addProfile}>
             ＋ Nov profil

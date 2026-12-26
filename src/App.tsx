@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import ProfilePicker from './pages/ProfilePicker'
 import CompareAll from './pages/CompareAll'
+import CompareStocks from './pages/CompareStocks'
 import ProfileLayout from './pages/ProfileLayout'
 import Dashboard from './pages/Dashboard'
 import Cashflows from './pages/Cashflows'
@@ -12,6 +13,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<ProfilePicker />} />
       <Route path="/primerjava" element={<CompareAll />} />
+      <Route path="/delnice" element={<CompareStocks />} />
       <Route path="/p/:profileId" element={<ProfileLayout />}>
         <Route index element={<Dashboard />} />
         <Route path="vplacila" element={<Cashflows />} />
